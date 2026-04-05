@@ -100,96 +100,16 @@
         "가입 날짜: " + createdAt;
     }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    function logout() {
+      currentAccount = null;
+
+      document.getElementById("address").innerText = "";
+      document.getElementById("createdAt").innerText = "";
+      document.getElementById("logoutBtn").style.display = "none";
+
+      alert("로그아웃 완료");
+    }
+    
 </script>
 
 </body>
