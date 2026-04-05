@@ -59,3 +59,16 @@ app.post("/login", (req, res) => {
     }
   });
 });
+
+// 메시지 생성
+app.get("/message", (req, res) => {
+    //논스 생성
+  const nonce = Math.floor(Math.random() * 1000000);
+   //메시지 생성
+  const message = `로그인 인증\nnonce: ${nonce}`;
+
+  // 🔥 DB나 메모리에 nonce 저장 (중요)
+  nonceStore[nonce] = true;
+
+  res.json({ message });
+});
