@@ -23,6 +23,74 @@
       // 지금은 브라우저 상태는 초기화
     };
 
+       async function connectWallet() {
+      if (!window.ethereum) {
+        alert("MetaMask 설치 필요");
+        return;
+      }
+
+      try {
+        const accounts = await window.ethereum.request({
+          method: "eth_requestAccounts"
+        });
+
+        const account = accounts[0];
+        currentAccount = account;
+
+        // 1️⃣ 서버에서 nonce 메시지 받아오기
+        const messageRes = await fetch("http://localhost:3000/message");
+        const messageData = await messageRes.json();
+        const message = messageData.message;
+
+        // 2️⃣ MetaMask 서명
+        const signature = await window.ethereum.request({
+          method: "personal_sign",
+          params: [message, account]
+        });
+
+        // 3️⃣ 서명 검증
+        const verifyRes = await fetch("http://localhost:3000/verify", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ address: account, message, signature })
+        });
+
+        const verifyData = await verifyRes.json();
+
+        if (!verifyData.success) {
+          alert("로그인 실패: 서명 검증 실패");
+          return;
+        }
+        else {
+            alert("로그인 성공: 서명 검증 완료");
+        }
+
+        // 4️⃣ 서버 /login 호출 → MySQL에서 가입 날짜 가져오기 또는 새로 생성
+        const dbRes = await fetch("http://localhost:3000/login", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ address: account })
+        });
+
+        const dbData = await dbRes.json();
+
+        // 5️⃣ 화면에 계정과 가입 날짜 표시
+        displayUserInfo(account, dbData.created_at);
+
+        // 로그인 성공 → 로그아웃 버튼 표시
+        document.getElementById("logoutBtn").style.display = "inline";
+
+        console.log("서명:", signature);
+
+      } catch (error) {
+        console.error(error);
+        alert("로그인 중 오류 발생");
+      }
+    }
 
 
 
