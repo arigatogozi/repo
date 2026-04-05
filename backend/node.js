@@ -24,3 +24,38 @@ db.connect(err => {
     console.log("DB 연결 성공");
   }
 });
+
+app.post("/login", (req, res) => {
+  const { address } = req.body;
+
+  const checkSql = "SELECT * FROM users WHERE address = ?";
+
+  db.query(checkSql, [address], (err, results) => {
+    if (err) return res.status(500).send(err);
+
+    if (results.length === 0) {
+      // 신규 유저 → INSERT
+      const insertSql = "INSERT INTO users (address, created_at) VALUES (?, NOW())";
+      db.query(insertSql, [address], (err2) => {
+        if (err2) return res.status(500).send(err2);
+
+        // 다시 조회
+        db.query(checkSql, [address], (err3, newResult) => {
+          if (err3) return res.status(500).send(err3);
+
+          res.json({
+            address: newResult[0].address,
+            created_at: newResult[0].created_at
+          });
+        });
+      });
+
+    } else {
+      // 기존 유저 → results 사용
+      res.json({
+        address: results[0].address,
+        created_at: results[0].created_at
+      });
+    }
+  });
+});
