@@ -1,27 +1,115 @@
-const express = require("express"); // 1. express 불러오기
-const app = express();              // 2. app 생성
-const mysql = require('mysql2');
-const cors = require("cors");
-const nonceStore = {};
-const { ethers } = require("ethers");
-const db = mysql.createConnection({
-  host: "localhost",
-  user: "root",
-  password: "1234",
-  database: "myapp"
-});
 
-app.use(cors());
-app.use(express.json());
-app.listen(3000, () => {
-    console.log("서버 실행 중: http://localhost:3000");
-});
 
-db.connect(err => {
-  if (err) {
-    console.error("DB 연결 실패:", err);
-  } else {
-    console.log("DB 연결 성공");
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// 서명 검증
+app.post("/verify", (req, res) => {
+  try {
+    const { address, signature, message } = req.body;
+    const nonce = message.split("nonce: ")[1];
+
+    console.log("받은 값:", address, signature, message);
+
+    // 🔥 서명에서 주소 복구
+    const recoveredAddress = ethers.verifyMessage(message, signature);
+
+    console.log("복구된 주소:", recoveredAddress);
+
+    // 🔥 진짜 검증
+    if (!nonceStore[nonce]) {
+      return res.status(401).json({
+    success: false, 
+    message: "서명 검증 실패"
+      });
+    }
+
+    else if (recoveredAddress.toLowerCase() === address.toLowerCase()) {
+      delete nonceStore[nonce];
+      return res.json({
+        success: true,
+        message: "로그인 성공"
+      });
+    } else {
+      return res.status(401).json({
+    success: false, 
+    message: "서명 검증 실패"
+      });
+    }
+
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "서버 에러" });
   }
 });
 
@@ -72,3 +160,4 @@ app.get("/message", (req, res) => {
 
   res.json({ message });
 });
+}); 
